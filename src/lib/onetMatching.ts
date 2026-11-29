@@ -499,13 +499,22 @@ function normalize(value: string): string {
   return value.toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-function matchesTerm(text: string, term: string): boolean {
-  const escaped = term
-    .toLowerCase()
-    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/ +/g, '[\\s-]+');
+const termRegexCache = new Map<string, RegExp>();
 
-  return new RegExp(`\\b${escaped}\\w*\\b`, 'i').test(text);
+function matchesTerm(text: string, term: string): boolean {
+  let regex = termRegexCache.get(term);
+
+  if (!regex) {
+    const escaped = term
+      .toLowerCase()
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/ +/g, '[\\s-]+');
+
+    regex = new RegExp(`\\b${escaped}\\w*\\b`, 'i');
+    termRegexCache.set(term, regex);
+  }
+
+  return regex.test(text);
 }
 
 function matchingTerms(
@@ -515,7 +524,20 @@ function matchingTerms(
   return terms.filter((term) => matchesTerm(text, term));
 }
 
+const occupationSectionsCache = new WeakMap<OnetCareer, {
+  title: string;
+  description: string;
+  tasks: string;
+  taskItems: string[];
+  skills: string;
+  knowledge: string;
+}>();
+
 function getOccupationSections(career: OnetCareer) {
+  const cached = occupationSectionsCache.get(career);
+
+  if (cached) return cached;
+
   const title = normalize(career.title ?? '');
   const description = normalize(career.description ?? '');
 
@@ -537,8 +559,22 @@ function getOccupationSections(career: OnetCareer) {
       .join(' ')
   );
 
-  const taskItems = (career.tasks?.task ?? []).map(task => normalize(task.title ?? '')).filter(Boolean);
-  return { title, description, tasks, taskItems, skills, knowledge };
+  const taskItems = (career.tasks?.task ?? [])
+    .map(task => normalize(task.title ?? ''))
+    .filter(Boolean);
+
+  const sections = {
+    title,
+    description,
+    tasks,
+    taskItems,
+    skills,
+    knowledge,
+  };
+
+  occupationSectionsCache.set(career, sections);
+
+  return sections;
 }
 
 type Sections = ReturnType<typeof getOccupationSections>;
