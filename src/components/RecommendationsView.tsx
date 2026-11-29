@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useCareer, type OccupationalFilter } from '../context/CareerContext';
 import { useOnetRecommendations } from '../hooks/useOnetRecommendations';
 import { getMatchPresentation } from '../lib/matchPresentation';
@@ -32,6 +32,7 @@ const EXPLORATION_DESCRIPTIONS: Record<ExplorationFilter, string> = {
   all: 'View every evaluated occupation, including those with limited matching evidence.',
 };
 const PAGE_SIZE = 30;
+const RECOMMENDATION_PAGE_SIZE = 12;
 
 const OCCUPATIONAL_FIELDS: Record<string, string> = {
   "11": "Management",
@@ -105,9 +106,13 @@ export default function RecommendationsView() {
   } = useOnetRecommendations();
 
   const { mode, filter, explorationFilter, query, page } = recommendationNavigation;
+  const [visibleRecommendationCount, setVisibleRecommendationCount] = useState(RECOMMENDATION_PAGE_SIZE);
   const setMode = (mode: 'recommended' | 'browse') => setRecommendationNavigation(prev => ({ ...prev, mode }));
   const setFilter = (filter: Filter) => setRecommendationNavigation(prev => ({ ...prev, filter }));
-  const setExplorationFilter = (explorationFilter: ExplorationFilter) => setRecommendationNavigation(prev => ({ ...prev, explorationFilter }));
+  const setExplorationFilter = (explorationFilter: ExplorationFilter) => {
+    setVisibleRecommendationCount(RECOMMENDATION_PAGE_SIZE);
+    setRecommendationNavigation(prev => ({ ...prev, explorationFilter }));
+  };
   const setQuery = (query: string) => setRecommendationNavigation(prev => ({ ...prev, query }));
   const setPage = (page: number | ((previous: number) => number)) => setRecommendationNavigation(prev => ({ ...prev, page: typeof page === 'function' ? page(prev.page) : page }));
 
@@ -160,9 +165,9 @@ export default function RecommendationsView() {
     const eligible = rows.filter(row => row.entry.match.reasons.length > 0 && row.entry.match.score >= 40);
     const bestPool = eligible.filter(row => row.direct || (!selected.length && (row.skill >= 55 || row.goal >= 40)))
       .sort((a,b) => b.bestRank-a.bestRank || b.entry.match.score-a.entry.match.score);
-    const anchors = diverse(bestPool, 6, 3, 6);
+    const anchors = diverse(bestPool, 12, 3, 6);
     const anchorIds = new Set(anchors.map(row => row.entry.career.id));
-    const best = diverse(bestPool.filter(row => !anchorIds.has(row.entry.career.id) && row.bestRank >= (anchors[0]?.bestRank ?? 0) * .85), 8, 3, 6, anchors);
+    const best = diverse(bestPool.filter(row => !anchorIds.has(row.entry.career.id) && row.bestRank >= (anchors[0]?.bestRank ?? 0) * .85), bestPool.length, 3, 6, anchors);
     const bestIds = new Set(best.map(row => row.entry.career.id));
     const remaining = eligible.filter(row => !bestIds.has(row.entry.career.id));
     const linked = (a: Row, b: Row) => a.relatedCodes.has(b.entry.career.id) || b.relatedCodes.has(a.entry.career.id);
@@ -443,7 +448,7 @@ export default function RecommendationsView() {
                 >
                   {loadingDetails
                     ? `Finding career matches for you... ${careers.length} careers loaded.`
-                    : `We’ve evaluated ${rankedCareers.length} of ${catalog.length.toLocaleString('en-CA')} available careers using your profile.`}
+                    : `We’ve evaluated ${rankedCareers.length.toLocaleString('en-CA')} of ${catalog.length.toLocaleString('en-CA')} available careers using your profile.`}
                 </p>
 
                 {unscoredGoalNotes.length > 0 && (
@@ -502,7 +507,7 @@ export default function RecommendationsView() {
                     gap: 24,
                   }}
                 >
-                  {recommended.map(
+                  {recommended.slice(0, visibleRecommendationCount).map(
                     ({ career, match, background }) => (
                       <div
                         key={career.id}
@@ -677,6 +682,19 @@ export default function RecommendationsView() {
                     )
                   )}
                 </div>
+
+                {recommended.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginTop: 28 }}>
+                    <p style={{ color: 'var(--text-muted)' }}>
+                      Showing {Math.min(visibleRecommendationCount, recommended.length).toLocaleString('en-CA')} of {recommended.length.toLocaleString('en-CA')} careers
+                    </p>
+                    {visibleRecommendationCount < recommended.length && (
+                      <button type="button" className="btn-secondary" onClick={() => setVisibleRecommendationCount(count => count + RECOMMENDATION_PAGE_SIZE)}>
+                        Show More Careers
+                      </button>
+                    )}
+                  </div>
+                )}
 
                 {!loadingDetails &&
                   recommended.length === 0 && (
