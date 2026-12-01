@@ -1,126 +1,110 @@
-# MyriMaven · Career Exploration Sandbox
 
-> **Explore careers. Find your path. With an AI guide that explains why.**
+# Career Exploration Sandbox
 
-MyriMaven is an AI-guided career exploration sandbox built for students and career seekers. It matches authentic strengths, interests, and work preferences to real-world roles without pigeonholing users into rigid boxes.
+## Project Overview
 
----
+The Career Exploration Sandbox is an AI-powered career exploration application designed to help post-secondary students and recent graduates explore potential career paths based on their interests, skills, goals, and work preferences.
 
-## 🌟 Key Features
+The application integrates O*NET occupational data with personalized recommendations and interactive exploration tools to support informed career exploration.
 
-* **AI Career Matching**: Analyzes curiosity areas, strengths (1–5 scale), and work styles to suggest high-leverage roles.
-* **Transparent Match Scores**: Clear explanations for why careers fit (and honest tradeoffs / watch outs) rather than opaque black-box scores.
-* **What-If Exploration Sandbox**: Real-time simulation engine that lets you toggle priorities (Work-Life Balance, Helping Others, High Income, Stability) and watch the career landscape reshuffle with live delta indicators (`+18%`, `-12%`, `NEW MATCH`).
-* **Maya, Your AI Guide**: Always-accessible conversational drawer to ask honest questions about daily routines, workplace culture, stress points, and comparisons.
-* **Side-by-Side Comparison**: Multi-role comparative matrix across skills, environments, tradeoffs, and educational paths.
-* **14-Screen Interactive Prototype Switcher**: A quick bottom switcher bar to preview all 14 Banani UI mockup flows instantly.
+Developed as part of ENTR 3360 – How Technology Enables Innovation at Mount Royal University.
 
----
+## Live Application
 
-## 🚀 Getting Started Locally
+https://career-exploration-sandbox.vercel.app/
 
-### Prerequisites
-* [Node.js](https://nodejs.org/) (v18.18 or higher recommended)
-* `npm` (comes with Node.js)
+## Key Features
 
-### Installation
+### Personalized Career Exploration
+- Interactive onboarding questionnaire.
+- Personalized student profiles.
+- Career recommendations based on interests, skills, goals, and work preferences.
+- Evaluation of all 1,016 occupations in the integrated O*NET catalogue.
+- Career match explanations and occupational information.
+- Career search and filtering.
 
-1. Clone or extract this repository to your computer:
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/myrimaven-app.git
-   cd myrimaven-app
-   ```
+### What-If Sandbox
+- Interactive preference adjustments.
+- Exploration of alternative career priorities.
+- Updated career recommendations based on hypothetical changes.
+- Ability to experiment without modifying the original student profile.
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+### Career Management
+- Save careers for future exploration.
+- Compare multiple career options.
+- Add personal notes to saved careers.
+- Access recently viewed careers and search history.
+- Personalized dashboard.
 
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
+### User Authentication and Data Storage
+- Email and password authentication.
+- Google sign-in.
+- Email magic link authentication.
+- Persistent user profiles and saved information.
+- Supabase database integration and row-level security.
 
-4. Open your browser and navigate to:
-   ```
-   http://localhost:3000
-   ```
+### Multi-Agent AI Career Planning
 
----
+The application uses a three-agent AI workflow to generate personalized career development guidance:
 
-## 🏗️ Project Architecture
+1. Career Analyst: Reviews the student's profile and occupational evidence to identify relevant strengths and potential development areas.
+2. Career Planner: Generates three personalized and achievable career development steps.
+3. Quality Reviewer: Reviews the proposed steps for relevance, clarity, and unsupported claims.
 
-```
-myrimaven-app/
-├── public/                 # Static assets & icons
-├── src/
-│   ├── app/
-│   │   ├── globals.css     # Design system & tokens (vanilla CSS, no Tailwind)
-│   │   ├── layout.tsx      # Root HTML layout and metadata
-│   │   └── page.tsx        # Main application page & view orchestration
-│   ├── components/
-│   │   ├── Navbar.tsx             # Navigation bar with branding & quick links
-│   │   ├── Footer.tsx             # Footer component
-│   │   ├── MayaDrawer.tsx         # AI Guide floating trigger & chat drawer
-│   │   ├── PrototypeNav.tsx       # 14-screen interactive switcher bar
-│   │   ├── LandingView.tsx        # Screen 01: Hero & feature highlights
-│   │   ├── OnboardingView.tsx     # Screens 02–07: Step-by-step onboarding
-│   │   ├── RecommendationsView.tsx# Screen 08: Personalized match report
-│   │   ├── CareerDetailView.tsx   # Screen 09: In-depth role breakdown
-│   │   ├── ExploreView.tsx        # Screen 10: Career directory & filters
-│   │   ├── SavedView.tsx          # Screen 11: Saved shortlist management
-│   │   ├── CompareView.tsx        # Screen 12: Side-by-side comparison matrix
-│   │   ├── DashboardView.tsx      # Screen 13: Student progress dashboard
-│   │   └── WhatIfView.tsx         # Screen 14: What-If priority sandbox
-│   ├── context/
-│   │   └── CareerContext.tsx      # Central React Context state management
-│   ├── data/
-│   │   └── careersData.ts         # Career profiles, metrics, and starter data
-│   └── types/
-│       └── career.ts              # TypeScript schemas and definitions
-├── package.json
-├── tsconfig.json
-└── README.md
-```
+The workflow includes structured output validation, execution limits, and a fallback planning mechanism.
 
----
+## Technology Stack
 
-## 📦 How to Import / Push to GitHub
+- Next.js
+- React
+- TypeScript
+- Supabase
+- O*NET Web Services API
+- Google Gemini API
+- Lucide React
+- Vercel
 
-### Option A: Using Git CLI (Recommended)
+## Application Architecture
 
-1. Open your terminal in this directory:
-   ```bash
-   cd "c:\Users\haley\OneDrive\Desktop\MRU - Year 3\ENTR 3360 - How Technology Enables Innovation\myrimaven-app"
-   ```
+The application combines structured occupational data, algorithm-based career matching, and AI-generated career development guidance.
 
-2. Initialize git and stage all files:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit: MyriMaven Next.js Career Sandbox"
-   ```
+Occupational data is cached in Supabase to support full-catalogue evaluation and reduce repeated external API requests.
 
-3. Create a new repository on [GitHub](https://github.com/new) (e.g. named `myrimaven-app`).
+Career recommendations are calculated using student profile information and occupational evidence. AI is used to support personalized career development guidance.
 
-4. Link and push:
-   ```bash
-   git branch -M main
-   git remote add origin https://github.com/YOUR_USERNAME/myrimaven-app.git
-   git push -u origin main
-   ```
+## Testing
 
-### Option B: Using GitHub Desktop
-1. Open GitHub Desktop.
-2. Click **File** > **Add Local Repository...**
-3. Choose the `myrimaven-app` folder.
-4. If prompted that it isn't a git repository, click **Create a Repository**.
-5. Click **Publish repository** to push it to your GitHub account!
+The application has undergone functional testing covering:
 
----
+- User authentication.
+- Onboarding and profile management.
+- Career recommendation generation.
+- Nine different student profile scenarios.
+- Full-catalogue occupational evaluation.
+- Career saving and comparison.
+- What-If Sandbox functionality.
+- Data persistence.
+- Multi-agent AI workflow execution.
+- Production deployment.
 
-## 🛠️ Tech Stack
-* **Framework**: Next.js 15+ (App Router)
-* **Language**: TypeScript
-* **Styling**: Vanilla CSS (TailwindCSS avoided for clean bespoke design control)
-* **Icons**: `lucide-react`
+## Limitations and Future Development
+
+Potential areas for future development include:
+
+- Further investigation and validation of the career matching algorithm.
+- Continued optimization of recommendation processing times.
+- Expanded customization options.
+- Additional user testing and feedback.
+- Further accessibility and usability improvements.
+
+Evaluating the complete occupational catalogue may increase processing time, particularly when recalculating recommendations in the What-If Sandbox.
+
+## Developer
+
+Haley Crews
+
+Mount Royal University
+
+ENTR 3360 – How Technology Enables Innovation
+
+Fall 2026
