@@ -1,5 +1,5 @@
 -- =======================================================================
--- MYRIMAVEN: CAREER EXPLORATION SANDBOX
+-- CAREER EXPLORATION SANDBOX
 -- Application SQL Queries Reference
 -- Grouped by screen and functional feature
 -- =======================================================================
