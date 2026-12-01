@@ -374,7 +374,7 @@ export default function OnboardingView() {
                 marginBottom: '20px',
               }}
             >
-              Welcome to MyriMaven
+              Welcome to the Career Exploration Sandbox
             </div>
 
             <h1
