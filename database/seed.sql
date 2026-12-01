@@ -1,5 +1,5 @@
 -- =======================================================================
--- MYRIMAVEN: CAREER EXPLORATION SANDBOX
+-- CAREER EXPLORATION SANDBOX
 -- Seed Data Script
 -- Populates all careers, skills, interests, goals, and demo user data
 -- =======================================================================
