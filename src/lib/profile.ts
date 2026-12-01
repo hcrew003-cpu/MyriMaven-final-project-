@@ -149,39 +149,51 @@ export async function saveUserProfile(user: User, profile: UserProfile) {
   }
 }
 
+
 export async function loadUserProfile(user: User): Promise<UserProfile | null> {
   const supabase = getSupabaseClient();
 
-  const { data: account, error: accountError } = await supabase
-    .from('users')
-    .select('id, name, current_stage, major, minor, completed_degree, current_career, use_career_background')
-    .eq('auth_user_id', user.id)
-    .maybeSingle();
+  const { data: { session }, error } = await supabase.auth.getSession();
 
-  if (accountError) throw accountError;
-  if (!account) return null;
+  if (error) throw error;
 
-  const [interestsResult, skillsResult, goalsResult, preferencesResult] = await Promise.all([
-    supabase.from('user_interests').select('interest_id').eq('user_id', account.id),
-    supabase.from('user_skills').select('skill_id, proficiency_level').eq('user_id', account.id),
-    supabase.from('user_goals').select('goal_id, rank_order').eq('user_id', account.id),
-    supabase.from('user_preferences').select('*').eq('user_id', account.id).maybeSingle(),
-  ]);
-
-  for (const result of [interestsResult, skillsResult, goalsResult, preferencesResult]) {
-    if (result.error) throw result.error;
+  if (!session || session.user.id !== user.id) {
+    throw new Error('Please sign in to access your profile.');
   }
+
+  const response = await fetch('/api/profile', {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+    },
+    cache: 'no-store',
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error ?? 'Unable to load your profile.');
+  }
+
+  if (!data.profile) return null;
+
+  const {
+    account,
+    interests,
+    skills: skillRows,
+    goals,
+    preferences,
+  } = data.profile;
 
   const labelFor = (mapping: Record<string, string>, id: string) =>
     Object.entries(mapping).find(([, value]) => value === id)?.[0];
 
   const skills: Record<string, number> = {};
-  for (const row of skillsResult.data ?? []) {
+
+  for (const row of skillRows ?? []) {
     const label = labelFor(skillIds, row.skill_id);
     if (label) skills[label] = row.proficiency_level;
   }
-
-  const preferences = preferencesResult.data;
 
   return {
     name: account.name ?? '',
@@ -191,9 +203,11 @@ export async function loadUserProfile(user: User): Promise<UserProfile | null> {
     completedDegree: account.completed_degree ?? '',
     currentCareer: account.current_career ?? '',
     useCareerBackground: account.use_career_background === true,
-    interests: (interestsResult.data ?? [])
-      .map((row) => labelFor(interestIds, row.interest_id))
-      .filter((label): label is string => Boolean(label)),
+    interests: (interests ?? [])
+      .map((row: { interest_id: string }) =>
+        labelFor(interestIds, row.interest_id)
+      )
+      .filter((label: string | undefined): label is string => Boolean(label)),
     skills,
     preferences: {
       soloVsTeam: preferences?.solo_vs_team ?? 50,
@@ -203,9 +217,10 @@ export async function loadUserProfile(user: User): Promise<UserProfile | null> {
       creativeVsAnalytical: preferences?.creative_vs_analytical ?? 50,
       fastVsPredictable: preferences?.fast_vs_predictable ?? 50,
     },
-    goals: (goalsResult.data ?? [])
-      .sort((a, b) => a.rank_order - b.rank_order)
-      .map((row) => labelFor(goalIds, row.goal_id))
-      .filter((label): label is string => Boolean(label)),
+    goals: (goals ?? [])
+      .map((row: { goal_id: string }) =>
+        labelFor(goalIds, row.goal_id)
+      )
+      .filter((label: string | undefined): label is string => Boolean(label)),
   };
 }
