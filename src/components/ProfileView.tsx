@@ -1165,7 +1165,7 @@ export default function ProfileView() {
               marginBottom: 20,
             }}
           >
-            Your saved profile helps MyriMaven generate
+            Your saved profile helps us generate
             personalized O*NET career recommendations.
             Update it whenever your interests or priorities change.
           </p>
