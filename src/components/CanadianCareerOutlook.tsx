@@ -243,7 +243,7 @@ export default function CanadianCareerOutlook({
         }}
       >
         Explore Canadian Job Bank wages for this career.
-        MyriMaven suggests a Canadian occupation based on
+        The sandbox suggests a Canadian occupation based on
         available information. Confirm the occupation
         before viewing its wages.
       </p>
