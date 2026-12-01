@@ -1,5 +1,5 @@
 -- =======================================================================
--- MYRIMAVEN: CAREER EXPLORATION SANDBOX
+-- CAREER EXPLORATION SANDBOX
 -- Relational Database Schema (DDL)
 -- Compatible with PostgreSQL, MySQL 8+, Supabase, SQLite
 -- =======================================================================
