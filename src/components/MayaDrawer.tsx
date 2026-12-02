@@ -28,7 +28,9 @@ export default function MayaDrawer() {
     userProfile,
     authUser,
     whatIfToggles,
-    whatIfPreferences,
+whatIfPreferences,
+whatIfInterests,
+whatIfSkills,
   } = useCareer();
 
   const [inputVal, setInputVal] = useState('');
@@ -188,9 +190,11 @@ export default function MayaDrawer() {
 },
             selectedCareer: careerContext,
             scenario: {
-              priorities: whatIfToggles,
-              preferences: whatIfPreferences,
-            },
+  priorities: whatIfToggles,
+  preferences: whatIfPreferences,
+  interests: whatIfInterests,
+  skills: whatIfSkills,
+},
           },
         }),
       });
