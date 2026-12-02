@@ -1,5 +1,6 @@
 'use client';
 
+import { authenticatedFetch } from '../lib/authenticatedFetch';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useCareer } from '../context/CareerContext';
 import {
@@ -55,7 +56,7 @@ export default function ExploreView() {
     setLoading(true);
     setError('');
 
-    fetch('/api/onet/catalog', { signal: controller.signal })
+    authenticatedFetch('/api/onet/catalog', { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('Unable to load the O*NET career directory.');
         return response.json();
