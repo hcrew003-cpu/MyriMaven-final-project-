@@ -18,16 +18,33 @@ async function getCareerUserId(user: User): Promise<string> {
 
 export async function loadSavedCareers(user: User): Promise<string[]> {
   const supabase = getSupabaseClient();
-  const userId = await getCareerUserId(user);
 
-  const { data, error } = await supabase
-    .from('saved_careers')
-    .select('career_id')
-    .eq('user_id', userId);
+  const {
+    data: { session },
+    error,
+  } = await supabase.auth.getSession();
 
   if (error) throw error;
 
-  return (data ?? []).map((row) => row.career_id);
+  if (!session || session.user.id !== user.id) {
+    throw new Error('Please sign in to access your saved careers.');
+  }
+
+  const response = await fetch('/api/saved-careers', {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+    },
+    cache: 'no-store',
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error ?? 'Unable to load your saved careers.');
+  }
+
+  return data.savedCareerIds ?? [];
 }
 
 export async function addSavedCareer(
