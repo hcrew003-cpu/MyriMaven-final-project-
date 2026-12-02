@@ -179,14 +179,13 @@ export default function MayaDrawer() {
           question,
           history,
           context: {
-            profile: {
-              name: userProfile.name,
-              careerStage: userProfile.careerStage,
-              interests: userProfile.interests,
-              skills: userProfile.skills,
-              preferences: userProfile.preferences,
-              goals: userProfile.goals,
-            },
+           profile: {
+  careerStage: userProfile.careerStage,
+  interests: userProfile.interests,
+  skills: userProfile.skills,
+  preferences: userProfile.preferences,
+  goals: userProfile.goals,
+},
             selectedCareer: careerContext,
             scenario: {
               priorities: whatIfToggles,
