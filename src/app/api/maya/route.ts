@@ -112,7 +112,29 @@ export async function POST(request: NextRequest) {
           }))
       : [];
 
-    const context = JSON.stringify(body.context ?? {}).slice(0, 5000);
+    // DATA MINIMIZATION
+// Only include relevant career exploration information.
+
+const suppliedContext = body.context ?? {};
+const profile = suppliedContext.profile ?? {};
+const scenario = suppliedContext.scenario ?? {};
+
+const safeContext = {
+  profile: {
+    careerStage: profile.careerStage,
+    interests: profile.interests,
+    skills: profile.skills,
+    preferences: profile.preferences,
+    goals: profile.goals,
+  },
+  selectedCareer: suppliedContext.selectedCareer ?? null,
+  scenario: {
+    priorities: scenario.priorities,
+    preferences: scenario.preferences,
+  },
+};
+
+const context = JSON.stringify(safeContext).slice(0, 5000);
 
     const contents = [
       {
