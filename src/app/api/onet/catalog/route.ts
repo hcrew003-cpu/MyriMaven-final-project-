@@ -1,7 +1,5 @@
-
-import { NextResponse } from 'next/server';
-
-export const revalidate = 86400;
+import { NextRequest, NextResponse } from 'next/server';
+import { requireApiUser } from '../../../../lib/apiAuth';
 
 type Occupation = {
   code: string;
@@ -10,7 +8,10 @@ type Occupation = {
   zone?: { code: number; title: string };
 };
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await requireApiUser(request);
+  if (auth.response) return auth.response;
+
   const apiKey = process.env.ONET_API_KEY;
 
   if (!apiKey) {
@@ -63,15 +64,22 @@ export async function GET() {
       if (start > 5000) break;
     }
 
-    return NextResponse.json({
-      total: occupations.length,
-      careers: occupations.map((occupation) => ({
-        id: occupation.code,
-        title: occupation.title,
-        datalevel: occupation.datalevel !== false,
-        jobZone: occupation.zone?.title ?? null,
-      })),
-    });
+    return NextResponse.json(
+      {
+        total: occupations.length,
+        careers: occupations.map((occupation) => ({
+          id: occupation.code,
+          title: occupation.title,
+          datalevel: occupation.datalevel !== false,
+          jobZone: occupation.zone?.title ?? null,
+        })),
+      },
+      {
+        headers: {
+          'Cache-Control': 'private, no-store',
+        },
+      }
+    );
   } catch (error) {
     console.error('O*NET catalog error:', error);
 
