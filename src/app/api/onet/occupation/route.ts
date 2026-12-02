@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '../../../../lib/supabaseAdmin';
+import { requireApiUser } from '../../../../lib/apiAuth';
 
 const ONET_BASE = 'https://api-v2.onetcenter.org';
 
@@ -27,6 +28,9 @@ const SECTION_PATHS = [
 ];
 
 export async function GET(request: NextRequest) {
+  const auth = await requireApiUser(request);
+  if (auth.response) return auth.response;
+
   const code = request.nextUrl.searchParams.get('code')?.trim();
 
   if (!code || !/^\d{2}-\d{4}\.\d{2}$/.test(code)) {
@@ -68,6 +72,7 @@ export async function GET(request: NextRequest) {
           {
             headers: {
               'X-ONET-Cache': 'HIT',
+'Cache-Control': 'private, no-store',
             },
           }
         );
@@ -85,7 +90,8 @@ export async function GET(request: NextRequest) {
         cached.occupation_data,
         {
           headers: {
-            'X-ONET-Cache': 'STALE',
+           'X-ONET-Cache': 'STALE',
+'Cache-Control': 'private, no-store',
           },
         }
       );
@@ -197,7 +203,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(occupation, {
       headers: {
-        'X-ONET-Cache': cacheStatus,
+       'X-ONET-Cache': cacheStatus,
+'Cache-Control': 'private, no-store',
       },
     });
   } catch (error) {
@@ -211,6 +218,7 @@ export async function GET(request: NextRequest) {
         {
           headers: {
             'X-ONET-Cache': 'STALE',
+'Cache-Control': 'private, no-store',
           },
         }
       );
