@@ -1,6 +1,7 @@
 
 'use client';
 
+import { authenticatedFetch } from '../lib/authenticatedFetch';
 import React, { useEffect, useState } from 'react';
 import { TrendingUp, ExternalLink, MapPin } from 'lucide-react';
 import CanadianCareerOutlook from './CanadianCareerOutlook';
@@ -52,10 +53,10 @@ export default function CareerMarketOutlook({
     setError('');
     setLoading(true);
 
-    fetch(
-      `/api/onet/job-outlook?code=${encodeURIComponent(code)}`,
-      { signal: controller.signal }
-    )
+    authenticatedFetch(
+  `/api/onet/job-outlook?code=${encodeURIComponent(code)}`,
+  { signal: controller.signal }
+)
       .then(async (response) => {
         const payload = (await response.json()) as OutlookResponse;
 
