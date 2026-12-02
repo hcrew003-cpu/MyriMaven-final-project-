@@ -1,10 +1,18 @@
-import { NextResponse } from 'next/server';
+
+import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdminClient } from '../../../../lib/supabaseAdmin';
+import { requireApiUser } from '../../../../lib/apiAuth';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const auth = await requireApiUser(request);
+
+    if (auth.response) {
+      return auth.response;
+    }
+
     const supabase = getSupabaseAdminClient();
     const careers = [];
     const pageSize = 100;
@@ -46,11 +54,18 @@ export async function GET() {
       offset += pageSize;
     }
 
-    return NextResponse.json({
-      total: careers.length,
-      incomplete,
-      careers,
-    });
+    return NextResponse.json(
+      {
+        total: careers.length,
+        incomplete,
+        careers,
+      },
+      {
+        headers: {
+          'Cache-Control': 'private, no-store',
+        },
+      }
+    );
   } catch (error) {
     console.error('Cached O*NET catalog error:', error);
 
