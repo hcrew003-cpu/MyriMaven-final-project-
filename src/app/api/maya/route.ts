@@ -156,14 +156,16 @@ const safeContext = {
     preferences: profile.preferences,
     goals: profile.goals,
   },
-  selectedCareer: suppliedContext.selectedCareer ?? null,
   scenario: {
     priorities: scenario.priorities,
     preferences: scenario.preferences,
+    interests: scenario.interests,
+    skills: scenario.skills,
   },
+  selectedCareer: suppliedContext.selectedCareer ?? null,
 };
 
-const context = JSON.stringify(safeContext).slice(0, 5000);
+const context = JSON.stringify(safeContext).slice(0, 9000);
 
     const contents = [
       {
