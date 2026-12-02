@@ -1,5 +1,6 @@
 'use client';
 
+import { authenticatedFetch } from '../lib/authenticatedFetch';
 import React, { useEffect, useState } from 'react';
 import { useCareer, type OnetCareer } from '../context/CareerContext';
 import { calculateOnetMatch } from '../lib/onetMatching';
@@ -131,9 +132,9 @@ export default function SavedView() {
 
       const results = await Promise.allSettled(
         onetIds.map(async (id) => {
-          const response = await fetch(
-            `/api/onet/occupation?code=${encodeURIComponent(id)}`
-          );
+         const response = await authenticatedFetch(
+  `/api/onet/occupation?code=${encodeURIComponent(id)}`
+);
 
           if (!response.ok) {
             throw new Error(`Could not load occupation ${id}`);
