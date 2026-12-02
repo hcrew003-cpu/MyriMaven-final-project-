@@ -1,5 +1,6 @@
 'use client';
 
+import { authenticatedFetch } from '../lib/authenticatedFetch';
 import { useEffect, useMemo, useState } from 'react';
 import { useCareer } from '../context/CareerContext';
 import type { OnetCareer } from '../context/CareerContext';
@@ -29,7 +30,7 @@ async function fetchCachedCatalog(): Promise<CachedCatalog> {
   if (catalogCache !== null) return catalogCache;
 
   if (!catalogRequest) {
-    catalogRequest = fetch('/api/onet/cached-catalog')
+    catalogRequest = authenticatedFetch('/api/onet/cached-catalog')
       .then(async (response) => {
         if (!response.ok) {
           throw new Error('Unable to retrieve the cached O*NET catalog.');
