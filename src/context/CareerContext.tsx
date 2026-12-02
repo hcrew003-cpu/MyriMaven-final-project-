@@ -1,6 +1,7 @@
 
 'use client';
 
+import { authenticatedFetch } from '../lib/authenticatedFetch';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { Career, UserProfile, WhatIfState, ViewType } from '../types/career';
 import { CAREERS, INITIAL_USER_PROFILE } from '../data/careersData';
@@ -302,7 +303,7 @@ export function CareerProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    if (!/^\d{2}-\d{4}\.\d{2}$/.test(selectedCareerId)) {
+    if (authLoading || !authUser || !/^\d{2}-\d{4}\.\d{2}$/.test(selectedCareerId)) {
       setSelectedOnetCareer(null);
       setOnetCareerLoading(false);
       setOnetCareerError('');
@@ -313,7 +314,7 @@ export function CareerProvider({ children }: { children: React.ReactNode }) {
     setOnetCareerLoading(true);
     setOnetCareerError('');
 
-    fetch(`/api/onet/occupation?code=${encodeURIComponent(selectedCareerId)}`, {
+    authenticatedFetch(`/api/onet/occupation?code=${encodeURIComponent(selectedCareerId)}`, {
       signal: controller.signal,
     })
       .then(async (response) => {
@@ -333,7 +334,7 @@ export function CareerProvider({ children }: { children: React.ReactNode }) {
       });
 
     return () => controller.abort();
-  }, [selectedCareerId]);
+  }, [selectedCareerId, authLoading, authUser?.id]);
 
   const [careerHistory, setCareerHistory] = useState<CareerHistoryItem[]>([]);
   const [savedCareerIds, setSavedCareerIds] = useState<string[]>([]);
