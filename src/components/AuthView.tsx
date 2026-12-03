@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent, type CSSProperties } from 'react';
-import { Eye, EyeOff, Check, X } from 'lucide-react';
+import { Eye, EyeOff, Check, X, ShieldCheck } from 'lucide-react';
 import { getSupabaseClient } from '../lib/supabase';
 import { useCareer } from '../context/CareerContext';
 
@@ -135,6 +135,42 @@ export default function AuthView() {
           </p>
         </div>
 
+        {mode !== 'forgot' && (
+  <div
+    style={{
+      background: '#F7FAF9',
+      border: '1px solid #CBD5E1',
+      borderRadius: 10,
+      padding: 14,
+      marginBottom: 20,
+      fontSize: 13,
+      lineHeight: 1.6,
+      color: 'var(--text-muted)',
+    }}
+  >
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        fontWeight: 700,
+        color: 'var(--primary)',
+        marginBottom: 6,
+      }}
+    >
+      <ShieldCheck size={18} />
+      Your privacy matters
+    </div>
+
+    <p style={{ margin: 0 }}>
+      Your account and career profile information are stored
+      using Supabase to personalize your experience.
+      Optional AI features use Google Gemini to provide
+      career guidance. You will be asked to review and accept
+      our privacy notice if you have not already done so.
+    </p>
+  </div>
+)}
         {mode !== 'forgot' && <>
         <button type="button" disabled={loading} onClick={handleGoogleSignIn}
           style={{ ...buttonStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, background: '#fff', border: '1px solid #cbd5e1', color: '#243247' }}>
