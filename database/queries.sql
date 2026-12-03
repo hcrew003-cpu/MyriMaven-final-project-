@@ -1,307 +1,351 @@
+
 -- =======================================================================
 -- CAREER EXPLORATION SANDBOX
--- Application SQL Queries Reference
--- Grouped by screen and functional feature
+-- Database Verification and Maintenance Queries
+-- Updated: December 2026
+-- =======================================================================
+-- These queries are intended for authorized database administrators
+-- using the Supabase SQL Editor.
+--
+-- All queries in this file are read-only.
+-- They do not modify or delete database records.
+-- Application-level database operations are implemented in TypeScript
+-- using the Supabase client and authenticated API endpoints.
 -- =======================================================================
 
 -- =======================================================================
--- SCREEN 01–07: ONBOARDING & PROFILE SETUP
+-- 1. VERIFY DATABASE TABLES
 -- =======================================================================
+-- Expected: 14 public tables.
 
--- 1. Create a new student/explorer user
-INSERT INTO users (id, name, email, current_stage, exploration_progress)
-VALUES ('user_priya_01', 'Priya', 'priya@university.ca', 'College / University', 85)
-ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, updated_at = CURRENT_TIMESTAMP;
-
--- 2. Save selected interests (Screen 03: minimum 3 required)
-INSERT INTO user_interests (user_id, interest_id)
-VALUES 
-    ('user_priya_01', 'tech'),
-    ('user_priya_01', 'business'),
-    ('user_priya_01', 'creative'),
-    ('user_priya_01', 'problem-solving'),
-    ('user_priya_01', 'leadership'),
-    ('user_priya_01', 'communication')
-ON CONFLICT (user_id, interest_id) DO NOTHING;
-
--- 3. Save skill confidence ratings (Screen 04: 1 to 5 scale)
-INSERT INTO user_skills (user_id, skill_id, proficiency_level)
-VALUES
-    ('user_priya_01', 'skill_comm', 5),       -- Communication (Superpower)
-    ('user_priya_01', 'skill_org', 5),        -- Organization (Superpower)
-    ('user_priya_01', 'skill_lead', 4),       -- Leadership
-    ('user_priya_01', 'skill_creat', 4),      -- Creativity
-    ('user_priya_01', 'skill_prob', 3),       -- Problem Solving
-    ('user_priya_01', 'skill_team', 3),       -- Teamwork
-    ('user_priya_01', 'skill_analyt', 3),     -- Analytical Thinking
-    ('user_priya_01', 'skill_res', 2)         -- Research
-ON CONFLICT (user_id, skill_id) DO UPDATE SET proficiency_level = EXCLUDED.proficiency_level;
-
--- 4. Save bilateral slider work preferences (Screen 05: 0 to 100)
-INSERT INTO user_preferences (
-    user_id, 
-    solo_vs_team, 
-    structured_vs_flexible, 
-    office_vs_remote, 
-    people_vs_task, 
-    creative_vs_analytical, 
-    fast_vs_predictable
-)
-VALUES (
-    'user_priya_01', 
-    72,  -- Leans team collaboration
-    68,  -- Leans flexible & creative ambiguity
-    45,  -- Hybrid curious (2-3 days remote)
-    48,  -- Balanced people/task
-    32,  -- Leans creative expression
-    28   -- Leans fast-paced & changing
-)
-ON CONFLICT (user_id) DO UPDATE SET
-    solo_vs_team = EXCLUDED.solo_vs_team,
-    structured_vs_flexible = EXCLUDED.structured_vs_flexible,
-    office_vs_remote = EXCLUDED.office_vs_remote,
-    people_vs_task = EXCLUDED.people_vs_task,
-    creative_vs_analytical = EXCLUDED.creative_vs_analytical,
-    fast_vs_predictable = EXCLUDED.fast_vs_predictable,
-    updated_at = CURRENT_TIMESTAMP;
-
--- 5. Save top prioritized goals & values (Screen 06: ranked 1 to 4)
-INSERT INTO user_goals (user_id, goal_id, rank_order)
-VALUES
-    ('user_priya_01', 'goal_growth', 1),     -- #1 Priority: Growth & Advancement
-    ('user_priya_01', 'goal_leadership', 2), -- #2 Priority: Leadership
-    ('user_priya_01', 'goal_balance', 3)     -- #3 Priority: Work-life balance
-ON CONFLICT (user_id, goal_id) DO UPDATE SET rank_order = EXCLUDED.rank_order;
-
--- 6. Fetch complete profile summary for review (Screen 07)
-SELECT 
-    u.id, 
-    u.name, 
-    u.current_stage,
-    p.solo_vs_team, 
-    p.structured_vs_flexible, 
-    p.office_vs_remote,
-    p.creative_vs_analytical
-FROM users u
-LEFT JOIN user_preferences p ON u.id = p.user_id
-WHERE u.id = 'user_priya_01';
-
--- 7. Fetch user's top strengths (4/5 and 5/5)
-SELECT s.name AS strength_name, us.proficiency_level
-FROM user_skills us
-JOIN skills s ON us.skill_id = s.id
-WHERE us.user_id = 'user_priya_01' AND us.proficiency_level >= 4
-ORDER BY us.proficiency_level DESC;
-
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'public'
+AND table_type = 'BASE TABLE'
+ORDER BY table_name;
 
 -- =======================================================================
--- SCREEN 08: AI RECOMMENDATIONS
+-- 2. INSPECT TABLE STRUCTURE
 -- =======================================================================
 
--- 8. Fetch all personalized career matches ordered by match score
-SELECT 
-    c.id,
-    c.title,
-    c.category,
-    c.base_match,
-    c.description,
-    c.may_fit_because,
-    c.watch_out,
-    c.education_level,
-    CASE WHEN sc.career_id IS NOT NULL THEN TRUE ELSE FALSE END AS is_saved,
-    CASE WHEN cc.career_id IS NOT NULL THEN TRUE ELSE FALSE END AS in_compare
-FROM careers c
-LEFT JOIN saved_careers sc ON c.id = sc.career_id AND sc.user_id = 'user_priya_01'
-LEFT JOIN career_comparisons cc ON c.id = cc.career_id AND cc.user_id = 'user_priya_01'
-ORDER BY c.base_match DESC;
-
--- 9. Filter matches by category or high match threshold (e.g. 90%+)
-SELECT id, title, category, base_match
-FROM careers
-WHERE base_match >= 90
-ORDER BY base_match DESC;
-
--- 10. Fetch all tags associated with recommended careers
-SELECT career_id, tag_name
-FROM career_tags
-WHERE career_id IN ('marketing-manager', 'product-designer', 'project-manager');
-
+SELECT
+    table_name,
+    ordinal_position,
+    column_name,
+    data_type,
+    udt_name,
+    character_maximum_length,
+    is_nullable,
+    column_default
+FROM information_schema.columns
+WHERE table_schema = 'public'
+ORDER BY table_name, ordinal_position;
 
 -- =======================================================================
--- SCREEN 09: CAREER PROFILE DETAIL
+-- 3. VERIFY PRIMARY KEYS, FOREIGN KEYS AND CONSTRAINTS
 -- =======================================================================
 
--- 11. Fetch single career profile header & overview
-SELECT 
-    id, 
-    title, 
-    category, 
-    base_match, 
-    description, 
-    may_fit_because, 
-    watch_out, 
-    education_level
-FROM careers
-WHERE id = 'marketing-manager';
+SELECT
+    t.relname AS table_name,
+    c.conname AS constraint_name,
+    CASE c.contype
+        WHEN 'p' THEN 'PRIMARY KEY'
+        WHEN 'f' THEN 'FOREIGN KEY'
+        WHEN 'u' THEN 'UNIQUE'
+        WHEN 'c' THEN 'CHECK'
+        WHEN 'x' THEN 'EXCLUSION'
+        ELSE c.contype::TEXT
+    END AS constraint_type,
+    pg_get_constraintdef(c.oid) AS constraint_definition
+FROM pg_constraint c
+JOIN pg_class t ON c.conrelid = t.oid
+JOIN pg_namespace n ON t.relnamespace = n.oid
+WHERE n.nspname = 'public'
+ORDER BY t.relname, c.contype, c.conname;
 
--- 12. Fetch the 4 structured "Why this may fit you" reason cards
-SELECT title, description, icon_name, display_order
-FROM career_match_reasons
-WHERE career_id = 'marketing-manager'
-ORDER BY display_order ASC;
+-- =======================================================================
+-- 4. VERIFY DATABASE INDEXES
+-- =======================================================================
+-- Expected: 26 indexes in the documented schema.
 
--- 13. Fetch skills breakdown meters (Communication 95%, Creativity 85%, etc.)
-SELECT skill_name, usage_level
-FROM career_skills
-WHERE career_id = 'marketing-manager'
-ORDER BY usage_level DESC;
+SELECT
+    tablename AS table_name,
+    indexname AS index_name,
+    indexdef AS index_definition
+FROM pg_indexes
+WHERE schemaname = 'public'
+ORDER BY tablename, indexname;
 
--- 14. Fetch skills to develop and work environment badges
-SELECT 'skill_to_develop' AS type, skill_name AS detail
-FROM career_skills_to_develop
-WHERE career_id = 'marketing-manager'
+-- =======================================================================
+-- 5. VERIFY ROW-LEVEL SECURITY
+-- =======================================================================
+-- Expected: RLS enabled on all 14 public tables.
+
+SELECT
+    tablename AS table_name,
+    rowsecurity AS rls_enabled
+FROM pg_tables
+WHERE schemaname = 'public'
+ORDER BY tablename;
+
+-- =======================================================================
+-- 6. INSPECT RLS POLICIES
+-- =======================================================================
+-- Expected: 38 policies assigned to the authenticated role.
+-- The O*NET cache has no client-facing RLS policies.
+
+SELECT
+    tablename,
+    policyname,
+    permissive,
+    roles,
+    cmd,
+    qual,
+    with_check
+FROM pg_policies
+WHERE schemaname = 'public'
+ORDER BY tablename, policyname;
+
+-- Count policies by table.
+
+SELECT
+    t.tablename AS table_name,
+    COUNT(p.policyname) AS policy_count
+FROM pg_tables t
+LEFT JOIN pg_policies p
+    ON t.schemaname = p.schemaname
+    AND t.tablename = p.tablename
+WHERE t.schemaname = 'public'
+GROUP BY t.tablename
+ORDER BY t.tablename;
+
+-- =======================================================================
+-- 7. INSPECT TABLE-LEVEL PERMISSIONS
+-- =======================================================================
+-- New installations use narrower permissions than the original
+-- production database.
+-- Verify that the O*NET cache is restricted to privileged server access.
+
+SELECT
+    table_name,
+    grantee,
+    STRING_AGG(
+        privilege_type,
+        ', ' ORDER BY privilege_type
+    ) AS privileges
+FROM information_schema.role_table_grants
+WHERE table_schema = 'public'
+AND grantee IN ('anon', 'authenticated', 'service_role')
+GROUP BY table_name, grantee
+ORDER BY table_name, grantee;
+
+-- =======================================================================
+-- 8. INSPECT DATABASE TRIGGERS
+-- =======================================================================
+-- No public-schema triggers were returned during the production audit.
+
+SELECT
+    event_object_table AS table_name,
+    trigger_name,
+    event_manipulation,
+    action_timing,
+    action_statement
+FROM information_schema.triggers
+WHERE trigger_schema = 'public'
+ORDER BY event_object_table, trigger_name;
+
+-- =======================================================================
+-- 9. VERIFY REFERENCE DATA
+-- =======================================================================
+-- Expected:
+-- Interests: 12
+-- Skills: 8
+-- Goals: 9
+
+SELECT 'interests' AS table_name, COUNT(*) AS record_count
+FROM public.interests
+
 UNION ALL
-SELECT 'work_environment' AS type, environment_name AS detail
-FROM career_work_environments
-WHERE career_id = 'marketing-manager';
 
+SELECT 'skills', COUNT(*)
+FROM public.skills
 
--- =======================================================================
--- SCREEN 10: EXPLORE DIRECTORY & SEARCH
--- =======================================================================
+UNION ALL
 
--- 15. Dynamic search query across title, description, skills, and tags
-SELECT DISTINCT 
-    c.id, 
-    c.title, 
-    c.category, 
-    c.base_match, 
-    c.description, 
-    c.education_level
-FROM careers c
-LEFT JOIN career_tags ct ON c.id = ct.career_id
-LEFT JOIN career_skills cs ON c.id = cs.career_id
-WHERE 
-    (LOWER(c.title) LIKE '%design%' 
-     OR LOWER(c.description) LIKE '%design%' 
-     OR LOWER(ct.tag_name) LIKE '%design%' 
-     OR LOWER(cs.skill_name) LIKE '%design%')
-    AND (c.category LIKE '%Creative%' OR 'All' = 'All')
-    AND (c.education_level = 'Bachelor''s' OR 'All' = 'All')
-ORDER BY c.base_match DESC;
+SELECT 'goals', COUNT(*)
+FROM public.goals;
 
+-- Inspect reference records.
+
+SELECT * FROM public.interests ORDER BY id;
+
+SELECT * FROM public.skills ORDER BY id;
+
+SELECT * FROM public.goals ORDER BY id;
 
 -- =======================================================================
--- SCREEN 11: SAVED CAREERS
+-- 10. MONITOR O*NET CATALOGUE COVERAGE
 -- =======================================================================
+-- Production catalogue at handoff: 1,016 occupations.
+-- Counts may change following future O*NET updates.
 
--- 16. Toggle Save: Add a career to user's saved shortlist
-INSERT INTO saved_careers (user_id, career_id, user_notes)
-VALUES ('user_priya_01', 'product-designer', 'Excited about Figma prototyping and remote flexibility')
-ON CONFLICT (user_id, career_id) DO NOTHING;
-
--- 17. Toggle Save: Remove career from shortlist
-DELETE FROM saved_careers
-WHERE user_id = 'user_priya_01' AND career_id = 'product-designer';
-
--- 18. Retrieve all saved careers with match score for shortlist view
-SELECT 
-    c.id,
-    c.title,
-    c.category,
-    c.base_match,
-    c.description,
-    sc.user_notes,
-    sc.saved_at
-FROM saved_careers sc
-JOIN careers c ON sc.career_id = c.id
-WHERE sc.user_id = 'user_priya_01'
-ORDER BY sc.saved_at DESC;
-
+SELECT
+    COUNT(*) AS total_occupations,
+    COUNT(*) FILTER (WHERE is_complete = TRUE)
+        AS complete_occupations,
+    COUNT(*) FILTER (WHERE is_complete = FALSE)
+        AS incomplete_occupations,
+    ROUND(
+        100.0 * COUNT(*) FILTER (WHERE is_complete = TRUE)
+        / NULLIF(COUNT(*), 0),
+        2
+    ) AS completeness_percentage
+FROM public.onet_occupation_cache;
 
 -- =======================================================================
--- SCREEN 12: SIDE-BY-SIDE COMPARISON
+-- 11. IDENTIFY INCOMPLETE OCCUPATIONAL RECORDS
 -- =======================================================================
 
--- 19. Add a career to compare matrix (capped at 3)
-INSERT INTO career_comparisons (user_id, career_id)
-VALUES ('user_priya_01', 'project-manager')
-ON CONFLICT (user_id, career_id) DO NOTHING;
+SELECT
+    occupation_code,
+    title,
+    failed_sections,
+    fetched_at
+FROM public.onet_occupation_cache
+WHERE is_complete = FALSE
+ORDER BY fetched_at ASC;
 
--- 20. Fetch side-by-side comparison data for 3 active careers
-SELECT 
-    c.id,
-    c.title,
-    c.category,
-    c.base_match,
-    c.education_level,
-    c.may_fit_because,
-    c.watch_out
-FROM careers c
-JOIN career_comparisons cc ON c.id = cc.career_id
-WHERE cc.user_id = 'user_priya_01'
-ORDER BY c.base_match DESC;
+-- Identify the occupational sections most frequently missing.
 
-
--- =======================================================================
--- SCREEN 13: DASHBOARD METRICS
--- =======================================================================
-
--- 21. Student Dashboard metric counters
-SELECT 
-    (SELECT COUNT(*) FROM careers) AS total_recommended_roles,
-    (SELECT COUNT(*) FROM saved_careers WHERE user_id = 'user_priya_01') AS total_saved_roles,
-    (SELECT COUNT(*) FROM career_comparisons WHERE user_id = 'user_priya_01') AS total_comparing,
-    (SELECT exploration_progress FROM users WHERE id = 'user_priya_01') AS exploration_score;
-
--- 22. Top 3 matched careers for dashboard widgets
-SELECT id, title, category, base_match, description
-FROM careers
-ORDER BY base_match DESC
-LIMIT 3;
-
+SELECT
+    section_name,
+    COUNT(*) AS affected_occupations
+FROM public.onet_occupation_cache
+CROSS JOIN LATERAL
+    UNNEST(failed_sections) AS sections(section_name)
+GROUP BY section_name
+ORDER BY affected_occupations DESC;
 
 -- =======================================================================
--- SCREEN 14: WHAT-IF EXPLORATION SANDBOX
+-- 12. MONITOR CACHE FRESHNESS
 -- =======================================================================
+-- Application refresh rules:
+-- Complete records: 30 days.
+-- Incomplete records: 1 hour.
 
--- 23. Real-time simulated reshuffling (e.g. Work-Life Balance + Helping Others active)
-SELECT 
-    c.id,
-    c.title,
-    c.category,
-    c.base_match AS original_score,
-    COALESCE(s.scenario_score, c.base_match) AS simulated_score,
-    COALESCE(s.delta_value, '0') AS score_delta,
-    s.scenario_note
-FROM careers c
-LEFT JOIN career_balance_scenarios s ON c.id = s.career_id
-ORDER BY simulated_score DESC;
+SELECT
+    COUNT(*) FILTER (
+        WHERE is_complete = TRUE
+        AND fetched_at < NOW() - INTERVAL '30 days'
+    ) AS stale_complete_records,
 
--- 24. Find top rising careers when prioritizing social impact and wellbeing
-SELECT 
-    c.title, 
-    c.base_match, 
-    s.scenario_score, 
-    s.delta_value
-FROM career_balance_scenarios s
-JOIN careers c ON s.career_id = c.id
-WHERE s.delta_value = 'NEW' OR CAST(REPLACE(s.delta_value, '+', '') AS INT) > 0
-ORDER BY s.scenario_score DESC;
+    COUNT(*) FILTER (
+        WHERE is_complete = FALSE
+        AND fetched_at < NOW() - INTERVAL '1 hour'
+    ) AS stale_incomplete_records,
 
+    MIN(fetched_at) AS oldest_fetch,
+    MAX(fetched_at) AS most_recent_fetch
+FROM public.onet_occupation_cache;
 
 -- =======================================================================
--- MAYA AI GUIDE CHAT LOGS
+-- 13. VERIFY OCCUPATION CODE FORMAT
 -- =======================================================================
+-- Expected: no invalid occupation codes.
 
--- 25. Log a message from user or Maya
-INSERT INTO maya_chat_messages (user_id, career_id, sender, message_text)
-VALUES 
-    ('user_priya_01', 'marketing-manager', 'user', 'What does an average Tuesday look like for a Marketing Manager?'),
-    ('user_priya_01', 'marketing-manager', 'maya', 'Mornings involve cross-functional syncs and creative briefs. Mid-day is campaign analysis. The key tradeoff is deadline-driven shifts!');
+SELECT
+    occupation_code,
+    title
+FROM public.onet_occupation_cache
+WHERE occupation_code !~ '^[0-9]{2}-[0-9]{4}[.][0-9]{2}$';
 
--- 26. Fetch conversation thread history for Maya panel
-SELECT sender, message_text, created_at
-FROM maya_chat_messages
-WHERE user_id = 'user_priya_01'
-ORDER BY created_at ASC;
+-- =======================================================================
+-- 14. AGGREGATE APPLICATION DATA COUNTS
+-- =======================================================================
+-- Returns counts only, without exposing names, email addresses,
+-- personal notes or individual career preferences.
+
+SELECT 'users' AS table_name, COUNT(*) AS record_count
+FROM public.users
+
+UNION ALL
+
+SELECT 'user_interests', COUNT(*)
+FROM public.user_interests
+
+UNION ALL
+
+SELECT 'user_skills', COUNT(*)
+FROM public.user_skills
+
+UNION ALL
+
+SELECT 'user_preferences', COUNT(*)
+FROM public.user_preferences
+
+UNION ALL
+
+SELECT 'user_goals', COUNT(*)
+FROM public.user_goals
+
+UNION ALL
+
+SELECT 'saved_careers', COUNT(*)
+FROM public.saved_careers
+
+UNION ALL
+
+SELECT 'career_comparisons', COUNT(*)
+FROM public.career_comparisons
+
+UNION ALL
+
+SELECT 'career_history', COUNT(*)
+FROM public.career_history
+
+UNION ALL
+
+SELECT 'career_notes', COUNT(*)
+FROM public.career_notes
+
+UNION ALL
+
+SELECT 'what_if_scenarios', COUNT(*)
+FROM public.what_if_scenarios;
+
+-- =======================================================================
+-- 15. VERIFY PROFILE AUTHENTICATION LINKS
+-- =======================================================================
+-- Identifies profiles without linked authentication accounts.
+-- Returns an aggregate count rather than personal records.
+
+SELECT
+    COUNT(*) AS total_profiles,
+    COUNT(auth_user_id) AS linked_profiles,
+    COUNT(*) FILTER (WHERE auth_user_id IS NULL)
+        AS unlinked_profiles
+FROM public.users;
+
+-- =======================================================================
+-- 16. APPLICATION-LEVEL SECURITY TESTING
+-- =======================================================================
+-- Administrative SQL queries do not prove that RLS prevents
+-- unauthorized access because privileged roles may bypass RLS.
+--
+-- Test security separately using two authenticated test accounts:
+--
+-- 1. Create different profiles for each account.
+-- 2. Save careers and create comparisons in each account.
+-- 3. Add career notes and view occupational profiles.
+-- 4. Create and save What-If scenarios.
+-- 5. Sign out and switch between accounts.
+-- 6. Verify that each account only displays its own information.
+-- 7. Verify persistence after refreshing and signing in again.
+-- 8. Verify protected API endpoints reject unauthorized requests.
+--
+-- Use synthetic profile information for all test accounts.
+-- Never publish authentication credentials or personal records.
+
+-- =======================================================================
+-- END OF DATABASE VERIFICATION AND MAINTENANCE QUERIES
+-- =======================================================================
